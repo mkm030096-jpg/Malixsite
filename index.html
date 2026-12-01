@@ -1,0 +1,1739 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MALIX CLIENT</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Caveat:wght@700&family=Orbitron:wght@700;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #08080a;
+            --bg-card: #121215;
+            --bg-card-hover: #18181c;
+            --border-color: #222226;
+            --accent-red: #e5252a;
+            --accent-red-glow: rgba(229, 37, 42, 0.4);
+            --accent-green: #10b981;
+            --text-main: #ffffff;
+            --text-muted: #8a8a95;
+            --font-ar: 'Cairo', sans-serif;
+            --font-en: 'Rajdhani', sans-serif;
+            --font-logo: 'Orbitron', sans-serif;
+            --font-script: 'Caveat', cursive;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            font-family: var(--font-ar);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 50% 18%, rgba(229, 37, 42, 0.11) 0%, transparent 58%),
+                linear-gradient(to bottom, #09090b, #060608);
+        }
+
+        ::-webkit-scrollbar { width: 0px; background: transparent; }
+
+        /* ================= شاشة وضع الصيانة الكاملة ================= */
+        #maintenance-view {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 900;
+            background:
+                radial-gradient(circle at 50% 35%, rgba(229, 37, 42, 0.16) 0%, transparent 52%),
+                radial-gradient(circle at 12% 85%, rgba(229, 37, 42, 0.12) 0%, transparent 45%),
+                radial-gradient(circle at 88% 20%, rgba(229, 37, 42, 0.10) 0%, transparent 45%),
+                linear-gradient(180deg, #09090c 0%, #050507 100%);
+            overflow-y: auto;
+            padding: 18px 14px 28px;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .maint-shell {
+            width: 100%;
+            max-width: 960px;
+            position: relative;
+            border-radius: 16px;
+            padding: 20px 18px 22px;
+            background: rgba(10, 10, 13, 0.85);
+            border: 1px solid rgba(229, 37, 42, 0.28);
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.9), inset 0 0 30px rgba(229, 37, 42, 0.06);
+            overflow: hidden;
+        }
+
+        .corner-slash-tl {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 110px;
+            height: 70px;
+            background: repeating-linear-gradient(
+                -55deg,
+                rgba(229, 37, 42, 0.55) 0px,
+                rgba(229, 37, 42, 0.55) 7px,
+                transparent 7px,
+                transparent 16px
+            );
+            clip-path: polygon(0 0, 100% 0, 55% 100%, 0 100%);
+            opacity: 0.55;
+            pointer-events: none;
+        }
+
+        .corner-slash-tr {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 120px;
+            height: 60px;
+            background: repeating-linear-gradient(
+                -55deg,
+                #e5252a 0px,
+                #e5252a 8px,
+                transparent 8px,
+                transparent 18px
+            );
+            opacity: 0.85;
+            pointer-events: none;
+        }
+
+        .corner-slash-bl {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 120px;
+            height: 55px;
+            background: repeating-linear-gradient(
+                -55deg,
+                #e5252a 0px,
+                #e5252a 8px,
+                transparent 8px,
+                transparent 18px
+            );
+            opacity: 0.85;
+            pointer-events: none;
+        }
+
+        .maint-bg-art {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.42;
+        }
+
+        .maint-content {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .maint-logo-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .maint-crown {
+            width: 58px;
+            height: 30px;
+            margin-bottom: -4px;
+            filter: drop-shadow(0 0 12px rgba(229, 37, 42, 0.7));
+        }
+
+        .maint-logo-text {
+            font-family: var(--font-logo);
+            font-weight: 900;
+            font-style: italic;
+            text-transform: uppercase;
+            line-height: 0.95;
+            text-align: center;
+        }
+
+        .maint-logo-main {
+            display: block;
+            font-size: clamp(38px, 8vw, 62px);
+            letter-spacing: 2px;
+            background: linear-gradient(180deg, #ffffff 0%, #d4d4dc 55%, #7d7d88 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.9));
+        }
+
+        .maint-logo-sub {
+            display: block;
+            font-size: clamp(22px, 4.5vw, 34px);
+            letter-spacing: 5px;
+            color: var(--accent-red);
+            text-shadow: 0 0 22px rgba(229, 37, 42, 0.75);
+            margin-top: 2px;
+        }
+
+        .maint-tagline {
+            font-family: var(--font-en);
+            font-size: clamp(11px, 2.2vw, 14px);
+            font-weight: 700;
+            letter-spacing: 4px;
+            color: #c8c8d2;
+            margin-top: 8px;
+            text-transform: uppercase;
+        }
+
+        .maint-box-container {
+            position: relative;
+            width: 100%;
+            max-width: 650px;
+            margin-top: 26px;
+        }
+
+        .maint-top-gear {
+            position: absolute;
+            top: -28px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 56px;
+            height: 56px;
+            background: #141418;
+            border: 2px solid var(--accent-red);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 5;
+            box-shadow: 0 0 22px rgba(229, 37, 42, 0.65);
+        }
+
+        .maint-panel {
+            background: linear-gradient(180deg, rgba(18, 18, 22, 0.95) 0%, rgba(11, 11, 14, 0.98) 100%);
+            border: 1.5px solid rgba(229, 37, 42, 0.75);
+            border-radius: 14px;
+            padding: 36px 20px 22px;
+            text-align: center;
+            box-shadow: 0 0 35px rgba(229, 37, 42, 0.25), inset 0 0 24px rgba(229, 37, 42, 0.08);
+            clip-path: polygon(24px 0, calc(100% - 24px) 0, 100% 24px, 100% calc(100% - 24px), calc(100% - 24px) 100%, 24px 100%, 0 calc(100% - 24px), 0 24px);
+        }
+
+        .maint-heading {
+            font-size: clamp(24px, 5vw, 36px);
+            font-weight: 900;
+            color: #ffffff;
+            margin-bottom: 8px;
+        }
+
+        .maint-heading span {
+            color: var(--accent-red);
+            text-shadow: 0 0 18px rgba(229, 37, 42, 0.6);
+        }
+
+        .maint-desc {
+            font-size: clamp(13px, 2.8vw, 16px);
+            color: #d4d4dc;
+            line-height: 1.7;
+            margin-bottom: 20px;
+        }
+
+        .maint-desc .heart { color: var(--accent-red); }
+
+        .maint-status-row {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 10px;
+            background: rgba(8, 8, 10, 0.8);
+            border: 1px solid rgba(229, 37, 42, 0.45);
+            border-radius: 10px;
+            padding: 12px 14px;
+        }
+
+        .maint-stat-col {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-align: right;
+        }
+
+        .maint-stat-icon { color: #d4d4dc; flex-shrink: 0; }
+        .maint-stat-label { font-size: 11px; color: var(--text-muted); margin-bottom: 2px; }
+        .maint-stat-value-red { font-size: 14px; font-weight: 800; color: var(--accent-red); }
+        .maint-stat-value-white { font-size: 14px; font-weight: 800; color: #ffffff; }
+
+        .maint-divider {
+            width: 1.5px;
+            height: 36px;
+            background: rgba(229, 37, 42, 0.5);
+        }
+
+        .maint-thanks {
+            margin-top: 16px;
+            font-size: 15px;
+            font-weight: 700;
+            color: #e4e4ec;
+            text-align: center;
+        }
+
+        .maint-brand-line {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 6px;
+            font-family: var(--font-logo);
+            font-size: 13px;
+            letter-spacing: 3px;
+            color: #d0d0da;
+        }
+
+        .maint-brand-line::before,
+        .maint-brand-line::after {
+            content: '';
+            width: 24px;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.35);
+        }
+
+        .maint-bottom-bar {
+            width: 100%;
+            max-width: 780px;
+            margin-top: 16px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(229, 37, 42, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .maint-socials {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-family: var(--font-en);
+            font-size: 12px;
+            letter-spacing: 2px;
+            color: #b5b5c0;
+        }
+
+        .maint-see-you {
+            font-family: var(--font-script);
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--accent-red);
+            text-shadow: 0 0 14px rgba(229, 37, 42, 0.55);
+        }
+
+        @media (max-width: 600px) {
+            .maint-status-row { grid-template-columns: 1fr; gap: 12px; }
+            .maint-divider { width: 100%; height: 1px; }
+            .maint-bottom-bar { justify-content: center; }
+        }
+
+        /* ================= الشاشة الرئيسية للتطبيق ================= */
+        .app-container {
+            width: 100%;
+            max-width: 460px;
+            margin: 0 auto;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            padding: 16px;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            z-index: 10;
+        }
+
+        .top-actions { display: flex; gap: 8px; }
+
+        .pill-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.2s;
+            font-family: inherit;
+        }
+
+        .pill-btn:active { transform: scale(0.96); }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--accent-green);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent-green);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--accent-green);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.4; }
+            100% { opacity: 1; }
+        }
+
+        /* ================= صفحة تسجيل الدخول ================= */
+        #login-view {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding-bottom: 40px;
+        }
+
+        .login-header {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 30px;
+        }
+
+        .brand-logo-login {
+            text-align: center;
+            margin-bottom: 14px;
+        }
+
+        .brand-logo-login h1 {
+            font-family: var(--font-logo);
+            font-size: 38px;
+            font-weight: 900;
+            font-style: italic;
+            letter-spacing: 2px;
+            line-height: 1.05;
+            text-transform: uppercase;
+        }
+
+        .brand-logo-login .white-text { color: #ffffff; display: block; }
+        .brand-logo-login .red-text { color: var(--accent-red); display: block; text-shadow: 0 0 20px var(--accent-red-glow); }
+
+        .login-subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 13px;
+            margin-bottom: 32px;
+        }
+
+        .input-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #d1d1d6;
+            margin-bottom: 10px;
+        }
+
+        .input-label::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            background: var(--accent-red);
+            display: inline-block;
+        }
+
+        .key-input-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+        }
+
+        .key-input-box input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #fff;
+            font-family: var(--font-en);
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-align: left;
+            direction: ltr;
+            user-select: text;
+        }
+
+        .key-input-box input::placeholder { color: #4a4a52; }
+
+        .icon-btn {
+            background: #1a1a1f;
+            border: 1px solid #2a2a30;
+            color: #a0a0ab;
+            padding: 7px 12px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: inherit;
+        }
+
+        .primary-red-btn {
+            width: 100%;
+            background: var(--accent-red);
+            color: #fff;
+            border: none;
+            padding: 15px;
+            font-size: 16px;
+            font-weight: 800;
+            border-radius: 10px;
+            cursor: pointer;
+            font-family: inherit;
+            box-shadow: 0 6px 25px var(--accent-red-glow);
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .primary-red-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .primary-red-btn:active:not(:disabled) { transform: scale(0.98); }
+
+        .login-footer-note {
+            text-align: center;
+            margin-top: 22px;
+            font-size: 12px;
+        }
+
+        .login-footer-note .highlight {
+            color: #e4e4e7;
+            font-weight: 700;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .login-footer-note .sub { color: var(--text-muted); }
+
+        /* ================= لوحة التحكم بعد الدخول ================= */
+        #dashboard-view {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+            padding-bottom: 85px;
+        }
+
+        .timer-wrapper {
+            position: relative;
+            width: 260px;
+            height: 260px;
+            margin: 5px auto 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .timer-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+
+        .timer-center-content { text-align: center; z-index: 2; }
+
+        .timer-brand-title {
+            font-family: var(--font-logo);
+            font-size: 17px;
+            font-weight: 900;
+            font-style: italic;
+            letter-spacing: 1px;
+            color: #fff;
+        }
+
+        .timer-brand-sub {
+            font-family: var(--font-en);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            color: var(--accent-red);
+            margin-top: 2px;
+            margin-bottom: 10px;
+        }
+
+        .countdown-display {
+            font-family: var(--font-en);
+            font-size: 30px;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: 1px;
+            direction: ltr;
+        }
+
+        .countdown-display span.unit {
+            font-size: 14px;
+            color: var(--accent-red);
+            margin-right: 4px;
+        }
+
+        .timer-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .cyber-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin-bottom: 12px;
+            position: relative;
+            clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+        }
+
+        .key-card-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .key-info { text-align: right; flex: 1; }
+
+        .card-small-title {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .key-value {
+            font-family: var(--font-en);
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: #fff;
+            direction: ltr;
+            display: inline-block;
+            transition: filter 0.2s;
+        }
+
+        .key-value.blurred { filter: blur(6px); }
+
+        .key-card-actions { display: flex; gap: 8px; }
+
+        .square-action-btn {
+            width: 38px;
+            height: 38px;
+            background: #18181d;
+            border: 1px solid #282830;
+            border-radius: 8px;
+            color: #d1d1d6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 22px;
+        }
+
+        .stat-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px 8px;
+            text-align: center;
+            clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
+        }
+
+        .stat-box .stat-title {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .stat-box .stat-val {
+            font-family: var(--font-en);
+            font-size: 14px;
+            font-weight: 700;
+            color: #fff;
+            direction: ltr;
+        }
+
+        .stat-box .stat-val.red {
+            color: var(--accent-red);
+            font-size: 15px;
+        }
+
+        .add-sub-banner {
+            width: 100%;
+            border: none;
+            text-align: inherit;
+            font-family: inherit;
+            margin-top: auto;
+            background: var(--accent-red);
+            border-radius: 12px;
+            padding: 16px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 8px 28px var(--accent-red-glow);
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+            transition: 0.2s;
+            text-decoration: none;
+            color: #fff;
+        }
+
+        .add-sub-banner:active { transform: scale(0.98); }
+
+        .add-sub-text h3 { font-size: 17px; font-weight: 800; margin-bottom: 2px; }
+        .add-sub-text p { font-size: 12px; opacity: 0.9; }
+
+        .add-sub-arrow {
+            width: 34px;
+            height: 34px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .happ-fallback-box {
+            display: none;
+            margin-top: 10px;
+            background: var(--bg-card);
+            border: 1px solid rgba(229, 37, 42, 0.45);
+            border-radius: 10px;
+            padding: 12px 14px;
+            text-align: center;
+            font-size: 12px;
+            color: #d4d4dc;
+            line-height: 1.6;
+        }
+
+        .happ-fallback-box.show {
+            display: block;
+        }
+
+        .happ-fallback-link {
+            display: inline-block;
+            margin-top: 8px;
+            color: #fff;
+            background: #1e1e26;
+            border: 1px solid #343440;
+            padding: 6px 12px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        /* ================= تبويب الإعدادات ================= */
+        .tab-section { display: none; flex-direction: column; flex: 1; }
+        .tab-section.active { display: flex; }
+
+        .section-group-title {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin: 10px 0 8px;
+            font-weight: 700;
+        }
+
+        .setting-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            text-decoration: none;
+            color: #fff;
+            clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+        }
+
+        .setting-item:active { background: var(--bg-card-hover); }
+
+        .setting-left { display: flex; align-items: center; gap: 12px; }
+
+        .setting-icon-box {
+            width: 38px;
+            height: 38px;
+            background: rgba(229, 37, 42, 0.12);
+            border: 1px solid rgba(229, 37, 42, 0.25);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-red);
+        }
+
+        .setting-info h4 { font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+        .setting-info p { font-size: 11px; color: var(--text-muted); }
+
+        .version-footer {
+            text-align: center;
+            margin-top: auto;
+            padding-top: 20px;
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+
+        .version-footer strong {
+            font-family: var(--font-logo);
+            display: block;
+            letter-spacing: 2px;
+            margin-bottom: 4px;
+            color: #555560;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 460px;
+            background: #0d0d10;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-around;
+            gap: 10px;
+            padding: 10px 14px 12px;
+            z-index: 50;
+        }
+
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: var(--text-muted);
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 7px 0;
+            border-radius: 8px;
+            transition: 0.2s;
+        }
+
+        .nav-item.active {
+            color: var(--accent-red);
+            background: rgba(229, 37, 42, 0.08);
+            border: 1px solid rgba(229, 37, 42, 0.2);
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: #1a1a20;
+            border: 1px solid var(--accent-red);
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            z-index: 9999;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            white-space: nowrap;
+        }
+
+        .toast.show { transform: translateX(-50%) translateY(0); }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+<div id="toast" class="toast"></div>
+
+<!-- ==================== شاشة الصيانة ==================== -->
+<div id="maintenance-view">
+    <div class="maint-shell">
+        <div class="corner-slash-tl"></div>
+        <div class="corner-slash-tr"></div>
+        <div class="corner-slash-bl"></div>
+
+        <svg class="maint-bg-art" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid slice">
+            <g transform="translate(30, 140)">
+                <rect x="0" y="0" width="175" height="330" rx="10" fill="#121216" stroke="#2b1215" stroke-width="2"/>
+                <line x1="15" y1="35" x2="160" y2="35" stroke="#26262e" stroke-width="2"/>
+                <line x1="15" y1="70" x2="160" y2="70" stroke="#26262e" stroke-width="2"/>
+                <line x1="15" y1="105" x2="160" y2="105" stroke="#26262e" stroke-width="2"/>
+                <line x1="15" y1="140" x2="160" y2="140" stroke="#26262e" stroke-width="2"/>
+                <line x1="15" y1="175" x2="160" y2="175" stroke="#26262e" stroke-width="2"/>
+                <line x1="15" y1="210" x2="160" y2="210" stroke="#26262e" stroke-width="2"/>
+                <circle cx="28" cy="22" r="3" fill="#e5252a"/>
+                <circle cx="40" cy="22" r="3" fill="#e5252a"/>
+                <circle cx="28" cy="57" r="3" fill="#e5252a"/>
+                <circle cx="28" cy="92" r="3" fill="#e5252a"/>
+                <circle cx="40" cy="92" r="3" fill="#ff5a5f"/>
+                <circle cx="28" cy="127" r="3" fill="#e5252a"/>
+                <circle cx="28" cy="162" r="3" fill="#e5252a"/>
+            </g>
+
+            <text x="860" y="420" font-family="Orbitron, sans-serif" font-weight="900" font-style="italic" font-size="150" fill="rgba(255,255,255,0.06)">M</text>
+
+            <g transform="translate(730, 145)">
+                <circle cx="0" cy="0" r="105" fill="none" stroke="rgba(229,37,42,0.28)" stroke-width="22" stroke-dasharray="16 14"/>
+                <circle cx="0" cy="0" r="82" fill="rgba(16,16,20,0.85)" stroke="rgba(229,37,42,0.45)" stroke-width="2"/>
+                <line x1="-55" y1="-55" x2="35" y2="35" stroke="#e5252a" stroke-width="9" stroke-linecap="round"/>
+                <rect x="28" y="25" width="38" height="16" rx="4" transform="rotate(45 28 25)" fill="#2a1216" stroke="#e5252a" stroke-width="2"/>
+                <line x1="55" y1="-50" x2="-45" y2="50" stroke="#c8c8d2" stroke-width="14" stroke-linecap="round"/>
+                <text x="-8" y="4" fill="#e5252a" font-family="Orbitron, sans-serif" font-size="11" font-weight="900" transform="rotate(-45)">MALIX CLIENT</text>
+            </g>
+        </svg>
+
+        <div class="maint-content">
+            <div class="maint-logo-wrap">
+                <svg class="maint-crown" viewBox="0 0 80 42">
+                    <path d="M8 36 L4 10 L24 22 L40 4 L56 22 L76 10 L72 36 Z" fill="#e5252a" stroke="#ff6b6f" stroke-width="1.5"/>
+                    <rect x="8" y="34" width="64" height="5" rx="2" fill="#b8171c"/>
+                </svg>
+                <div class="maint-logo-text">
+                    <span class="maint-logo-main">MALIX</span>
+                    <span class="maint-logo-sub">CLIENT</span>
+                </div>
+                <div class="maint-tagline">POWER • STABILITY • PERFORMANCE</div>
+            </div>
+
+            <div class="maint-box-container">
+                <div class="maint-top-gear">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+                    </svg>
+                </div>
+
+                <div class="maint-panel">
+                    <h2 class="maint-heading">الموقع <span>تحت الصيانة</span></h2>
+                    <p class="maint-desc">
+                        نقوم حالياً باجراء بعض التحديثات والتحسينات<br>
+                        لضمان أفضل تجربة لكم <span class="heart">❤</span>
+                    </p>
+
+                    <div class="maint-status-row">
+                        <div class="maint-stat-col">
+                            <svg class="maint-stat-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <polyline points="12 6 12 12 16 14"/>
+                            </svg>
+                            <div>
+                                <div class="maint-stat-label">الوقت المتوقع للعودة</div>
+                                <div class="maint-stat-value-white" id="maint-eta-text">قريباً جداً</div>
+                            </div>
+                        </div>
+
+                        <div class="maint-divider"></div>
+
+                        <div class="maint-stat-col">
+                            <svg class="maint-stat-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="18" y1="20" x2="18" y2="10"/>
+                                <line x1="12" y1="20" x2="12" y2="4"/>
+                                <line x1="6" y1="20" x2="6" y2="14"/>
+                            </svg>
+                            <div>
+                                <div class="maint-stat-label">حالة الموقع</div>
+                                <div class="maint-stat-value-red">صيانة جارية</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="maint-thanks">شكراً لصبركم ودعمكم الدائم <span style="color:var(--accent-red)">❤</span></div>
+            <div class="maint-brand-line">MALIX CLIENT</div>
+
+            <div class="maint-bottom-bar">
+                <div class="maint-socials">
+                    <span>TELEGRAM</span>
+                    <span>•</span>
+                    <span>DISCORD</span>
+                    <span>•</span>
+                    <span>MALIX CLIENT</span>
+                </div>
+                <div class="maint-see-you">See you soon...</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== واجهة التطبيق الرئيسية ==================== -->
+<div class="app-container" id="main-app-container">
+
+    <!-- 1. شاشة تسجيل الدخول -->
+    <div id="login-view">
+        <div class="login-header">
+            <button type="button" class="pill-btn" onclick="toggleLanguage()">
+                <span id="lang-label-login">AR</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            </button>
+        </div>
+
+        <div class="brand-logo-login">
+            <h1>
+                <span class="white-text">MALIX</span>
+                <span class="red-text">CLIENT</span>
+            </h1>
+        </div>
+        <p class="login-subtitle" data-i18n="loginSub">بدون حساب. بدون كلمة مرور. فقط مفتاحك.</p>
+
+        <div class="input-label" data-i18n="accessKeyLabel">مفتاح الوصول</div>
+        <div class="key-input-box">
+            <button type="button" class="icon-btn" onclick="toggleLoginInputMask()" title="إظهار/إخفاء">
+                <svg id="login-eye-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            </button>
+            <button type="button" class="icon-btn" onclick="pasteKey()" data-i18n="pasteBtn">لصق</button>
+            <input type="password" id="license-input" placeholder="MALIX-XXXX-XXXX" autocomplete="off">
+        </div>
+
+        <button type="button" id="login-btn" class="primary-red-btn" onclick="handleLogin()">
+            <span data-i18n="loginBtn">دخول</span>
+        </button>
+
+        <div class="login-footer-note">
+            <span class="highlight" data-i18n="noKeyNote">لا تملك مفتاحاً؟ تواصل مع البائع.</span>
+            <span class="sub" data-i18n="timeStartsNote">الوقت يبدأ عند الاتصال.</span>
+        </div>
+    </div>
+
+    <!-- 2. لوحة التحكم بعد الدخول -->
+    <div id="dashboard-view">
+        <div class="top-bar">
+            <div class="top-actions">
+                <button type="button" class="pill-btn" onclick="logoutUser(false)" data-i18n="exitBtn">خروج</button>
+                <button type="button" class="pill-btn" onclick="toggleLanguage()">
+                    <span id="lang-label-dash">AR</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                </button>
+            </div>
+            <div class="status-badge">
+                <span data-i18n="connectedStatus">متصل</span>
+                <span class="status-dot"></span>
+            </div>
+        </div>
+
+        <!-- تبويب الرئيسية -->
+        <div id="tab-home" class="tab-section active">
+            <div class="timer-wrapper">
+                <svg class="timer-svg" viewBox="0 0 260 260" id="ring-svg"></svg>
+                <div class="timer-center-content">
+                    <div class="timer-brand-title">MALIX</div>
+                    <div class="timer-brand-sub">CLIENT</div>
+                    <div class="countdown-display" id="countdown-text">
+                        00<span class="unit">H</span> 00<span class="unit">M</span> 00<span class="unit">S</span>
+                    </div>
+                    <div class="timer-label" data-i18n="remainingTime">الوقت المتبقي</div>
+                </div>
+            </div>
+
+            <div class="cyber-card">
+                <div class="key-card-row">
+                    <div class="key-info">
+                        <div class="card-small-title" data-i18n="accessKeyLabel">مفتاح الوصول</div>
+                        <div class="key-value" id="display-key">MALIX-XXXX-XXXX</div>
+                    </div>
+                    <div class="key-card-actions">
+                        <button type="button" class="square-action-btn" onclick="copyCurrentKey()" title="نسخ">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                        </button>
+                        <button type="button" class="square-action-btn" onclick="toggleDashKeyBlur()" title="إخفاء/إظهار">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-title" data-i18n="deviceLabel">الجهاز</div>
+                    <div class="stat-val" id="stat-device">1/1</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-title" data-i18n="startDateLabel">تاريخ البدء</div>
+                    <div class="stat-val" id="stat-start">-- --- ----</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-title" data-i18n="expiryLabel">الانتهاء</div>
+                    <div class="stat-val red" id="stat-expiry">--:--</div>
+                </div>
+            </div>
+
+            <!-- زر إضافة الاشتراك المباشر إلى Happ بدون إظهار أو نسخ الرابط -->
+            <button type="button" class="add-sub-banner" id="add-happ-sub-btn" onclick="openHappSubscription()" aria-label="إضافة الاشتراك إلى Happ">
+                <div class="add-sub-text">
+                    <h3 data-i18n="addSubTitle">إضافة الاشتراك</h3>
+                    <p data-i18n="addSubDesc">يعمل مع VPN • Happ</p>
+                </div>
+                <div class="add-sub-arrow">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </div>
+            </button>
+
+            <div class="happ-fallback-box" id="happ-fallback-box">
+                <span data-i18n="happNotOpenedNote">إذا لم يُفتح تطبيق Happ تلقائياً من المتصفح، اضغط الزر أدناه لفتحه مباشرة:</span><br>
+                <a href="#" id="happ-direct-link" class="happ-fallback-link" data-i18n="openHappDirectBtn">فتح في تطبيق Happ</a>
+            </div>
+        </div>
+
+        <!-- تبويب الإعدادات -->
+        <div id="tab-settings" class="tab-section">
+            <div class="section-group-title" data-i18n="appsCommunity">التطبيقات والمجتمع</div>
+
+            <a href="https://play.google.com/store/apps/details?id=com.happproxy" target="_blank" rel="noopener noreferrer" class="setting-item">
+                <div class="setting-left">
+                    <div class="setting-icon-box">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    </div>
+                    <div class="setting-info">
+                        <h4 data-i18n="downloadHapp">تحميل تطبيق HAPP</h4>
+                        <p data-i18n="downloadHappSub">احصل على النسخة الرسمية من Happ</p>
+                    </div>
+                </div>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7a7a85" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+            </a>
+
+            <div class="section-group-title" data-i18n="accountSection">الحساب</div>
+
+            <div class="setting-item" onclick="copyCurrentKey()">
+                <div class="setting-left">
+                    <div class="setting-icon-box">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    </div>
+                    <div class="setting-info">
+                        <h4 data-i18n="copyLoginKey">نسخ مفتاح الدخول</h4>
+                        <p data-i18n="copyLoginKeySub">اضغط لنسخ مفتاحك</p>
+                    </div>
+                </div>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7a7a85" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+
+            <div class="setting-item" onclick="logoutUser(false)">
+                <div class="setting-left">
+                    <div class="setting-icon-box">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                    </div>
+                    <div class="setting-info">
+                        <h4 data-i18n="logoutTitle">تسجيل الخروج</h4>
+                        <p data-i18n="logoutSub">مسح الجلسة المحفوظة</p>
+                    </div>
+                </div>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7a7a85" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+
+            <div class="version-footer">
+                <strong>MALIX CLIENT</strong>
+                <span data-i18n="versionText">الإصدار 1.0.5 • مستقر</span>
+            </div>
+        </div>
+
+        <!-- شريط التنقل السفلي -->
+        <div class="bottom-nav">
+            <div class="nav-item active" id="nav-home" onclick="switchTab('home')">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                <span data-i18n="navHome">الرئيسية</span>
+            </div>
+            <div class="nav-item" id="nav-settings" onclick="switchTab('settings')">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                <span data-i18n="navSettings">الإعدادات</span>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // ================= إعدادات السيرفر =================
+    const SUPABASE_URL = "https://jikmufgyizgmsfmiivyw.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imppa211Zmd5aXpnbXNmbWlpdnl3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ3NjkxNDAsImV4cCI6MjExMDM0NTE0MH0.TGTUtKUvMC0sO3ObXaHmoxhOStBPVOLVn1SZXTlYBgM";
+
+    const HAPP_SUBSCRIPTION_URL = "happ://crypt5/fzvdraSkAGYec3fm8cruevBG17DwvM2F92V7AuPtLtCiGy9oM5lcKhWBaThRsWZFD3qPIJDo0vp1CaRE48kPH95Uc5JKGbHO+NX6YdBTmn+rQeqGfWLzP7wcUUp9hfm6TBGLa/gjjRYsXK3Eg3LhxJcN34nQt+nQWNWbva51h/IXIIa79KMSTejXinQe2xg4Aip8oaUhtHM=i9i66CvLhVI5nYne0VAohlXBqwxxNbD5LLqlINPCvVKCq7PI1tWBZYT8+mOGjZJf3BQl5lyYl6WdSRzxnObASZo/TecodvHbCB/6EobAIU8oXRGpmdbwSCAnVNU7bS6q0kqxErW8ZoZtoBUujJFxn7mWsgsU8ZqWhy81GEIgmiSZkz21sZCZpGs0OyueFWEptwjbKkIv4f/jAU2RXT4si5a5E/R4jroB0xWOG/ni+MsN1qHyRE133FYft4hPtsNIK8omvySCYdbMCeUmxQs5+Le0K9aXSLu3lXG1nhCzohsz1N8tgMH018WeSxGWpMoMoCiiFNEoOrRCfr3uKdcQ4EibQ5La3HQmwfVLZsI5pd19FnucOkg3HW5jmoGD4HRUYz4mspykWX50c2L7lrQEEAcfwUBrLAlOAKt/qhAtoqIdqf+gs0KvnGiji57x4CJ+pd+QKmiTuTB7lh5R8BAxlk8bmXJruB1y3QZOoNVf+puzRF75Oqxi8Vl+/EyoPEH5X+ll8lozpbbbwr6thf7s+goK3ay20wH/W4jIWp4PQe/s68ihJO9KjQXce7lnWHnwW6RHfeO3PcaqmBg3Q41qt9AHwoQzGB5k8oxzkJqMT2KpsoH9H/R49UWnlM6EXY8iAwb3mMXbayyCQYZZPtLRioz7YCM/Qg/K22xBJGDIfok=ff";
+
+    function resolveHappUri() {
+        return String(HAPP_SUBSCRIPTION_URL || "").trim();
+    }
+        return new TextDecoder("utf-8").decode(bytes).trim();
+    }
+
+    // ================= متغيرات الحالة =================
+    let currentLang = 'ar';
+    let currentLicense = null;
+    let serverTimeOffset = 0;
+    let totalDurationMs = 3600000;
+    let countdownInterval = null;
+    let serverSyncInterval = null;
+    let isMaintenanceActive = false;
+    const TOTAL_SEGMENTS = 36;
+
+    const i18n = {
+        ar: {
+            loginSub: "بدون حساب. بدون كلمة مرور. فقط مفتاحك.",
+            accessKeyLabel: "مفتاح الوصول",
+            pasteBtn: "لصق",
+            loginBtn: "دخول",
+            noKeyNote: "لا تملك مفتاحاً؟ تواصل مع البائع.",
+            timeStartsNote: "الوقت يبدأ عند الاتصال.",
+            exitBtn: "خروج",
+            connectedStatus: "متصل",
+            remainingTime: "الوقت المتبقي",
+            deviceLabel: "الجهاز",
+            startDateLabel: "تاريخ البدء",
+            expiryLabel: "الانتهاء",
+            addSubTitle: "إضافة الاشتراك",
+            addSubDesc: "يعمل مع VPN • Happ",
+            happNotOpenedNote: "إذا لم يُفتح تطبيق Happ تلقائياً من المتصفح، اضغط الزر أدناه لفتحه مباشرة:",
+            openHappDirectBtn: "فتح في تطبيق Happ",
+            appsCommunity: "التطبيقات والمجتمع",
+            downloadHapp: "تحميل تطبيق HAPP",
+            downloadHappSub: "احصل على النسخة الرسمية من Happ",
+            accountSection: "الحساب",
+            copyLoginKey: "نسخ مفتاح الدخول",
+            copyLoginKeySub: "اضغط لنسخ مفتاحك",
+            logoutTitle: "تسجيل الخروج",
+            logoutSub: "مسح الجلسة المحفوظة",
+            versionText: "الإصدار 1.0.5 • مستقر",
+            navHome: "الرئيسية",
+            navSettings: "الإعدادات",
+            errEmpty: "يرجى إدخال مفتاح الوصول",
+            errInvalid: "المفتاح غير صحيح أو غير موجود",
+            errInactive: "تم إيقاف هذا المفتاح من الإدارة",
+            errExpired: "انتهت مدة صلاحية الكود الخاص بك!",
+            copiedMsg: "تم النسخ بنجاح",
+            openingHapp: "جاري التحويل إلى تطبيق Happ...",
+            happErr: "تعذر فتح تطبيق Happ، تأكد من تثبيته"
+        },
+        en: {
+            loginSub: "No account. No password. Just your key.",
+            accessKeyLabel: "ACCESS KEY",
+            pasteBtn: "PASTE",
+            loginBtn: "LOGIN",
+            noKeyNote: "Don't have a key? Contact seller.",
+            timeStartsNote: "Time starts upon connection.",
+            exitBtn: "EXIT",
+            connectedStatus: "CONNECTED",
+            remainingTime: "REMAINING TIME",
+            deviceLabel: "DEVICE",
+            startDateLabel: "START DATE",
+            expiryLabel: "EXPIRES",
+            addSubTitle: "Add Subscription",
+            addSubDesc: "Works with VPN • Happ",
+            happNotOpenedNote: "If Happ did not open automatically from your browser, tap below to launch it directly:",
+            openHappDirectBtn: "Open in Happ App",
+            appsCommunity: "APPS & COMMUNITY",
+            downloadHapp: "Download HAPP App",
+            downloadHappSub: "Get the official version of Happ",
+            accountSection: "ACCOUNT",
+            copyLoginKey: "Copy Access Key",
+            copyLoginKeySub: "Tap to copy your key",
+            logoutTitle: "Logout",
+            logoutSub: "Clear saved session",
+            versionText: "Version 1.0.5 • Stable",
+            navHome: "HOME",
+            navSettings: "SETTINGS",
+            errEmpty: "Please enter an access key",
+            errInvalid: "Invalid or non-existent access key",
+            errInactive: "This key has been disabled by admin",
+            errExpired: "Your access key has expired!",
+            copiedMsg: "Copied to clipboard",
+            openingHapp: "Redirecting to Happ app...",
+            happErr: "Could not open Happ, ensure it is installed"
+        }
+    };
+
+    // ================= فحص وضع الصيانة من السيرفر =================
+    async function checkMaintenanceMode() {
+        try {
+            const res = await fetch(`${SUPABASE_URL}/rest/v1/settings?select=*`, {
+                method: 'GET',
+                headers: {
+                    'apikey': SUPABASE_ANON_KEY,
+                    'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            if (!res.ok) return isMaintenanceActive;
+            const rows = await res.json();
+            if (!Array.isArray(rows) || rows.length === 0) {
+                toggleMaintenanceUI(false);
+                return false;
+            }
+
+            let maintEnabled = false;
+            let etaText = "";
+
+            for (const row of rows) {
+                if (row.key === 'maintenance_mode' || row.key === 'maintenance') {
+                    maintEnabled = row.value === true || row.value === 'true' || row.value === '1' || row.value === 1;
+                }
+                if (row.key === 'maintenance_eta' || row.key === 'eta') {
+                    etaText = String(row.value || '');
+                }
+                if (typeof row.maintenance_mode === 'boolean') {
+                    maintEnabled = row.maintenance_mode;
+                } else if (typeof row.is_maintenance === 'boolean') {
+                    maintEnabled = row.is_maintenance;
+                }
+                if (row.eta_text || row.maintenance_eta) {
+                    etaText = row.eta_text || row.maintenance_eta;
+                }
+            }
+
+            if (etaText) {
+                document.getElementById('maint-eta-text').textContent = etaText;
+            }
+
+            toggleMaintenanceUI(maintEnabled);
+            return maintEnabled;
+        } catch (e) {
+            return isMaintenanceActive;
+        }
+    }
+
+    function toggleMaintenanceUI(enabled) {
+        isMaintenanceActive = enabled;
+        const maintEl = document.getElementById('maintenance-view');
+        const mainAppEl = document.getElementById('main-app-container');
+
+        if (enabled) {
+            clearInterval(countdownInterval);
+            maintEl.style.display = 'flex';
+            mainAppEl.style.display = 'none';
+        } else {
+            maintEl.style.display = 'none';
+            mainAppEl.style.display = 'flex';
+        }
+    }
+
+    // ================= رسم الحلقة الدائرية المتقطعة =================
+    function buildCircularSegments() {
+        const svg = document.getElementById('ring-svg');
+        svg.innerHTML = '';
+        const cx = 130, cy = 130, r = 112;
+        const circumference = 2 * Math.PI * r;
+        const segmentLength = (circumference / TOTAL_SEGMENTS) * 0.58;
+
+        for (let i = 0; i < TOTAL_SEGMENTS; i++) {
+            const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+            const angle = (i * 360) / TOTAL_SEGMENTS;
+            circle.setAttribute("cx", cx);
+            circle.setAttribute("cy", cy);
+            circle.setAttribute("r", r);
+            circle.setAttribute("fill", "none");
+            circle.setAttribute("stroke", "#e5252a");
+            circle.setAttribute("stroke-width", "11");
+            circle.setAttribute("stroke-dasharray", `${segmentLength} ${circumference}`);
+            circle.setAttribute("transform", `rotate(${angle} ${cx} ${cy})`);
+            circle.setAttribute("id", `seg-${i}`);
+            circle.style.transition = "stroke 0.3s, opacity 0.3s";
+            svg.appendChild(circle);
+        }
+    }
+
+    function updateRingProgress(ratio) {
+        const activeCount = Math.max(0, Math.ceil(ratio * TOTAL_SEGMENTS));
+        for (let i = 0; i < TOTAL_SEGMENTS; i++) {
+            const seg = document.getElementById(`seg-${i}`);
+            if (seg) {
+                if (i < activeCount) {
+                    seg.setAttribute("stroke", "#e5252a");
+                    seg.style.opacity = "1";
+                } else {
+                    seg.setAttribute("stroke", "#242429");
+                    seg.style.opacity = "0.5";
+                }
+            }
+        }
+    }
+
+    function getDeviceId() {
+        let devId = localStorage.getItem('malix_device_id');
+        if (!devId) {
+            devId = 'WEB-' + Math.random().toString(36).substring(2, 10).toUpperCase();
+            localStorage.setItem('malix_device_id', devId);
+        }
+        return devId;
+    }
+
+    // ================= التحقق من السيرفر (Supabase) =================
+    async function verifyWithServer(code, isInitialLogin = false) {
+        if (await checkMaintenanceMode()) {
+            return { ok: false, reason: 'maintenance' };
+        }
+
+        const cleanCode = code.trim();
+        const deviceId = getDeviceId();
+
+        try {
+            const edgeRes = await fetch(`${SUPABASE_URL}/functions/v1/verify-license`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'apikey': SUPABASE_ANON_KEY,
+                    'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+                },
+                body: JSON.stringify({
+                    code: cleanCode,
+                    device_id: deviceId,
+                    action: isInitialLogin ? 'login' : 'check'
+                })
+            });
+
+            const serverDateHeader = edgeRes.headers.get('date');
+            if (serverDateHeader) {
+                serverTimeOffset = new Date(serverDateHeader).getTime() - Date.now();
+            }
+
+            if (edgeRes.ok) {
+                const data = await edgeRes.json();
+                if (data && (data.valid || data.success || data.license)) {
+                    return { ok: true, license: data.license || data };
+                } else if (data && data.error) {
+                    return { ok: false, reason: data.error };
+                }
+            }
+        } catch (e) {}
+
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/licenses?code=eq.${encodeURIComponent(cleanCode)}&select=*`, {
+            method: 'GET',
+            headers: {
+                'apikey': SUPABASE_ANON_KEY,
+                'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+                'Content-Type': 'application/json'
+            }
+        });
+
+        const serverDate = res.headers.get('date');
+        if (serverDate) {
+            serverTimeOffset = new Date(serverDate).getTime() - Date.now();
+        }
+
+        if (!res.ok) return { ok: false, reason: 'server_error' };
+
+        const rows = await res.json();
+        if (!rows || rows.length === 0) return { ok: false, reason: 'invalid' };
+
+        const lic = rows[0];
+        const nowServer = Date.now() + serverTimeOffset;
+
+        if (lic.is_active === false) return { ok: false, reason: 'inactive' };
+
+        if (!lic.expires_at && lic.duration_minutes) {
+            const newExpiry = new Date(nowServer + lic.duration_minutes * 60 * 1000).toISOString();
+            const patchRes = await fetch(`${SUPABASE_URL}/rest/v1/licenses?code=eq.${encodeURIComponent(cleanCode)}`, {
+                method: 'PATCH',
+                headers: {
+                    'apikey': SUPABASE_ANON_KEY,
+                    'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+                    'Content-Type': 'application/json',
+                    'Prefer': 'return=representation'
+                },
+                body: JSON.stringify({ expires_at: newExpiry })
+            });
+            if (patchRes.ok) {
+                const updated = await patchRes.json();
+                if (updated && updated[0]) lic.expires_at = updated[0].expires_at;
+            } else {
+                lic.expires_at = newExpiry;
+            }
+        }
+
+        if (lic.expires_at) {
+            const expTime = new Date(lic.expires_at).getTime();
+            if (nowServer >= expTime) {
+                return { ok: false, reason: 'expired' };
+            }
+        }
+
+        return { ok: true, license: lic };
+    }
+
+    async function handleLogin() {
+        const input = document.getElementById('license-input');
+        const btn = document.getElementById('login-btn');
+        const code = input.value.trim();
+
+        if (!code) {
+            showToast(i18n[currentLang].errEmpty);
+            return;
+        }
+
+        btn.disabled = true;
+        btn.style.opacity = '0.7';
+
+        try {
+            const result = await verifyWithServer(code, true);
+            if (!result.ok) {
+                if (result.reason === 'maintenance') return;
+                if (result.reason === 'inactive') showToast(i18n[currentLang].errInactive);
+                else if (result.reason === 'expired') showToast(i18n[currentLang].errExpired);
+                else showToast(i18n[currentLang].errInvalid);
+                return;
+            }
+
+            localStorage.setItem('malix_saved_key', code);
+            enterDashboard(result.license);
+        } catch (err) {
+            showToast("خطأ في الاتصال بالسيرفر");
+        } finally {
+            btn.disabled = false;
+            btn.style.opacity = '1';
+        }
+    }
+
+    function enterDashboard(lic) {
+        if (isMaintenanceActive) return;
+
+        currentLicense = lic;
+        document.getElementById('login-view').style.display = 'none';
+        document.getElementById('dashboard-view').style.display = 'flex';
+        document.getElementById('happ-fallback-box').classList.remove('show');
+
+        document.getElementById('display-key').textContent = lic.code;
+        document.getElementById('stat-device').textContent = `1/${lic.max_devices || 1}`;
+
+        const expDate = lic.expires_at ? new Date(lic.expires_at) : new Date(Date.now() + serverTimeOffset + 3600000);
+        const durationMins = lic.duration_minutes || 60;
+        totalDurationMs = durationMins * 60 * 1000;
+
+        const startDate = lic.created_at ? new Date(lic.created_at) : new Date(expDate.getTime() - totalDurationMs);
+        const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        document.getElementById('stat-start').textContent = `${startDate.getDate()} ${months[startDate.getMonth()]} ${startDate.getFullYear()}`;
+
+        const expHours = String(expDate.getHours()).padStart(2, '0');
+        const expMins = String(expDate.getMinutes()).padStart(2, '0');
+        document.getElementById('stat-expiry').textContent = `${expHours}:${expMins}`;
+
+        startTimers(expDate.getTime());
+    }
+
+    function startTimers(expiryTimestamp) {
+        clearInterval(countdownInterval);
+        clearInterval(serverSyncInterval);
+
+        function updateTick() {
+            if (isMaintenanceActive) return;
+            const nowServer = Date.now() + serverTimeOffset;
+            const diff = expiryTimestamp - nowServer;
+
+            if (diff <= 0) {
+                logoutUser(true);
+                return;
+            }
+
+            const totalSeconds = Math.floor(diff / 1000);
+            const days = Math.floor(totalSeconds / 86400);
+            const hours = Math.floor((totalSeconds % 86400) / 3600) + (days * 24);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = totalSeconds % 60;
+
+            const hStr = String(hours).padStart(2, '0');
+            const mStr = String(minutes).padStart(2, '0');
+            const sStr = String(seconds).padStart(2, '0');
+
+            document.getElementById('countdown-text').innerHTML = 
+                `${hStr}<span class="unit">H</span> ${mStr}<span class="unit">M</span> ${sStr}<span class="unit">S</span>`;
+
+            const ratio = Math.min(1, diff / totalDurationMs);
+            updateRingProgress(ratio);
+        }
+
+        updateTick();
+        countdownInterval = setInterval(updateTick, 1000);
+
+        serverSyncInterval = setInterval(async () => {
+            const maint = await checkMaintenanceMode();
+            if (maint || !currentLicense) return;
+
+            const check = await verifyWithServer(currentLicense.code, false);
+            if (!check.ok) {
+                if (check.reason !== 'maintenance') {
+                    logoutUser(true);
+                }
+            } else if (check.license && check.license.expires_at) {
+                expiryTimestamp = new Date(check.license.expires_at).getTime();
+                startTimers(expiryTimestamp);
+            }
+        }, 15000);
+    }
+
+    function logoutUser(isExpired = false) {
+        clearInterval(countdownInterval);
+        clearInterval(serverSyncInterval);
+        localStorage.removeItem('malix_saved_key');
+        currentLicense = null;
+
+        document.getElementById('dashboard-view').style.display = 'none';
+        document.getElementById('login-view').style.display = 'flex';
+        document.getElementById('license-input').value = '';
+        document.getElementById('happ-fallback-box').classList.remove('show');
+
+        serverSyncInterval = setInterval(checkMaintenanceMode, 15000);
+
+        if (isExpired) {
+            showToast(i18n[currentLang].errExpired);
+        }
+    }
+
+    // ================= التحويل المباشر الصامت إلى Happ بدون إظهار أو نسخ الرابط =================
+    function openHappSubscription() {
+        try {
+            const uri = resolveHappUri();
+            if (!uri.startsWith("happ://")) {
+                showToast(i18n[currentLang].happErr);
+                return;
+            }
+
+            showToast(i18n[currentLang].openingHapp);
+
+            const directLinkEl = document.getElementById('happ-direct-link');
+            if (directLinkEl) {
+                directLinkEl.href = uri;
+            }
+
+            // محاولة الفتح عبر رابط مؤقت غير مرئي لتجاوز بعض قيود المتصفحات المدمجة (مثل WebView / Chrome Custom Tabs)
+            const tempAnchor = document.createElement('a');
+            tempAnchor.href = uri;
+            tempAnchor.rel = 'noopener noreferrer';
+            tempAnchor.style.display = 'none';
+            document.body.appendChild(tempAnchor);
+            tempAnchor.click();
+            document.body.removeChild(tempAnchor);
+
+            // بديل إضافي إذا لم يتجاوب النقر المباشر على الرابط المخصص
+            setTimeout(() => {
+                if (!document.hidden) {
+                    window.location.href = uri;
+                    document.getElementById('happ-fallback-box').classList.add('show');
+                }
+            }, 450);
+        } catch (e) {
+            showToast(i18n[currentLang].happErr);
+        }
+    }
+
+    function switchTab(tabName) {
+        document.querySelectorAll('.tab-section').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+
+        document.getElementById(`tab-${tabName}`).classList.add('active');
+        document.getElementById(`nav-${tabName}`).classList.add('active');
+    }
+
+    function toggleLanguage() {
+        currentLang = currentLang === 'ar' ? 'en' : 'ar';
+        document.documentElement.lang = currentLang;
+        document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+        document.getElementById('lang-label-login').textContent = currentLang.toUpperCase();
+        document.getElementById('lang-label-dash').textContent = currentLang.toUpperCase();
+
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+            const key = el.getAttribute('data-i18n');
+            if (i18n[currentLang][key]) {
+                el.textContent = i18n[currentLang][key];
+            }
+        });
+    }
+
+    async function pasteKey() {
+        try {
+            const text = await navigator.clipboard.readText();
+            document.getElementById('license-input').value = text.trim();
+        } catch (e) {
+            showToast("يرجى اللصق يدوياً");
+        }
+    }
+
+    function toggleLoginInputMask() {
+        const input = document.getElementById('license-input');
+        input.type = input.type === 'password' ? 'text' : 'password';
+    }
+
+    function toggleDashKeyBlur() {
+        document.getElementById('display-key').classList.toggle('blurred');
+    }
+
+    function copyCurrentKey() {
+        if (!currentLicense) return;
+        navigator.clipboard.writeText(currentLicense.code).then(() => {
+            showToast(i18n[currentLang].copiedMsg);
+        });
+    }
+
+    function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+        buildCircularSegments();
+
+        const maint = await checkMaintenanceMode();
+        serverSyncInterval = setInterval(checkMaintenanceMode, 15000);
+
+        if (maint) return;
+
+        const savedKey = localStorage.getItem('malix_saved_key');
+        if (savedKey) {
+            document.getElementById('license-input').value = savedKey;
+            const check = await verifyWithServer(savedKey, false);
+            if (check.ok) {
+                enterDashboard(check.license);
+            } else if (check.reason !== 'maintenance') {
+                logoutUser(check.reason === 'expired');
+            }
+        }
+    });
+</script>
+
+</body>
+</html>
